@@ -1,0 +1,577 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Simulador PHP + MySQL con MVC - SENA</title>
+<style>
+*{box-sizing:border-box}body{margin:0;font:16px Arial,sans-serif;background:#f2f6f3;color:#203329}
+header{background:#155b38;color:#fff;padding:24px 18px}header h1{margin:8px 0;font-size:27px}
+main{max-width:1100px;margin:18px auto;padding:0 12px}.layout{display:grid;grid-template-columns:235px 1fr;gap:14px}
+nav,.content,.card{background:#fff;border:1px solid #d7e3da;border-radius:12px;padding:15px}
+nav button{display:block;width:100%;text-align:left;margin:4px 0;padding:10px 11px;border:0;border-radius:7px;background:#edf4ef;color:#17452d;font-weight:bold;font-size:14px}
+nav button.active,.primary{background:#167647;color:#fff}
+section{display:none}section.active{display:block}h2{color:#155b38;margin-top:0}h3{color:#17452d;margin-bottom:6px}
+pre{background:#14251c;color:#e2f5e8;padding:14px;border-radius:8px;overflow:auto;white-space:pre-wrap;font-size:13.5px;line-height:1.45}
+.note{background:#eaf5ed;border-left:4px solid #21834c;padding:12px;border-radius:6px;margin:12px 0}
+.warn{background:#fff8e6;border-left:4px solid #d9822b;padding:12px;border-radius:6px;margin:12px 0}
+button{cursor:pointer;border:0;border-radius:7px;padding:10px 14px;font-weight:bold}
+input{width:100%;padding:11px;border:1px solid #b9cabe;border-radius:7px;margin:6px 0 12px}
+table{width:100%;border-collapse:collapse;margin:10px 0}td,th{text-align:left;border-bottom:1px solid #dce6df;padding:9px;font-size:14px}
+.tree{font-family:monospace;background:#f0f5f1;padding:13px;border-radius:8px;white-space:pre-wrap;font-size:13.5px}
+.result{padding:12px;border-radius:7px;background:#f0f3f1;margin:10px 0}
+.good{background:#e4f6e9;color:#155b38}.bad{background:#fff0ed;color:#9a2c1e}
+.small{font-size:13px;color:#627269}
+.badge{display:inline-block;background:#167647;color:#fff;padding:2px 8px;border-radius:4px;font-size:12px;margin-bottom:6px}
+code{background:#eaf2ec;padding:2px 5px;border-radius:4px;color:#155b38;font-weight:bold}
+@media(max-width:750px){.layout{grid-template-columns:1fr}nav{display:grid;grid-template-columns:1fr 1fr;gap:4px}nav button{font-size:12.5px}}
+</style>
+</head>
+<body>
+<header>
+<div>FORMACIÓN SENA · CENTRO DE MATERIALES Y ENSAYOS</div>
+<h1>Simulador interactivo: conexión PHP + MySQL con MVC</h1>
+<div>Ingeniero William Ramón Flórez · Instructor de Software · XAMPP · PHP · MySQL · PDO · VS Code</div>
+</header>
+<main><div class="layout">
+<nav>
+<button class="active" data-tab="inicio">1. Introducción</button>
+<button data-tab="mvc">2. Carpetas MVC</button>
+<button data-tab="bd">3. Base de datos (SQL)</button>
+<button data-tab="conexion">4. Config: Database.php</button>
+<button data-tab="modelo">5. Modelo: Usuario.php</button>
+<button data-tab="controlador">6. Controlador: AuthController</button>
+<button data-tab="vistas">7. Vistas: login &amp; dashboard</button>
+<button data-tab="indexfile">8. Entrada: index.php</button>
+<button data-tab="paso">9. Conexión línea a línea</button>
+<button data-tab="prueba">10. Probar conexión</button>
+<button data-tab="login">11. Simular login</button>
+<button data-tab="flujo">12. Recorrido MVC</button>
+<button data-tab="reto">13. Ejercicio</button>
+</nav>
+<div class="content">
+
+<!-- 1. INTRODUCCIÓN -->
+<section id="inicio" class="active">
+<h2>Bienvenidos</h2>
+<p>En esta práctica aprenderás cómo una aplicación PHP se conecta con MySQL y cómo cada archivo se comunica dentro del patrón <b>Modelo–Vista–Controlador (MVC)</b>.</p>
+<div class="note"><b>Objetivo:</b> estudiar el código completo de cada capa (Configuración, Modelo, Controlador, Vistas y Enrutador), comprender qué línea llama a qué archivo y replicar el proyecto en XAMPP.</div>
+<h3>Al finalizar podrás:</h3>
+<ul>
+<li>Identificar Apache, PHP, MySQL y phpMyAdmin.</li>
+<li>Reconocer qué archivo pertenece al Modelo, Vista o Controlador.</li>
+<li>Explicar cómo <code>require_once</code>, las clases y las instancias conectan los archivos entre sí.</li>
+<li>Entender cómo funciona un login seguro con PDO y <code>password_verify()</code>.</li>
+<li>Probar el sistema completo en XAMPP desde Visual Studio Code.</li>
+</ul>
+<p class="small">Este HTML funciona como material didáctico interactivo. Contiene todo el código PHP y SQL listo para copiar en tu carpeta <code>htdocs</code>.</p>
+</section>
+
+<!-- 2. CARPETAS MVC -->
+<section id="mvc">
+<h2>2. Estructura de carpetas MVC</h2>
+<p>Dentro de <b>C:\xampp\htdocs\</b> crea una carpeta llamada <b>mi_proyecto</b> con exactamente esta organización:</p>
+<div class="tree">mi_proyecto/
+├── index.php                     &lt;-- 1. Puerta de entrada (Enrutador principal)
+├── config/
+│   └── Database.php              &lt;-- 2. Conexión PDO con MySQL
+├── models/
+│   └── Usuario.php               &lt;-- 3. Consultas SQL a la tabla usuarios
+├── controllers/
+│   └── AuthController.php        &lt;-- 4. Cerebro que recibe formularios y decide qué mostrar
+├── views/
+│   ├── login.php                 &lt;-- 5. Pantalla HTML con el formulario de ingreso
+│   └── dashboard.php             &lt;-- 6. Pantalla HTML privada tras iniciar sesión
+└── database/
+    └── sistema_aprendices.sql    &lt;-- 7. Script SQL de la base de datos</div>
+<table>
+<tr><th>Archivo</th><th>Capa MVC</th><th>¿Con quién se conecta?</th></tr>
+<tr><td><code>index.php</code></td><td>Enrutador</td><td>Llama a <b>AuthController.php</b> según la acción de la URL.</td></tr>
+<tr><td><code>config/Database.php</code></td><td>Configuración</td><td>Es llamado por <b>Usuario.php</b> para entregar el objeto <code>$pdo</code>.</td></tr>
+<tr><td><code>models/Usuario.php</code></td><td>Modelo</td><td>Usa <b>Database.php</b> y entrega datos a <b>AuthController.php</b>.</td></tr>
+<tr><td><code>controllers/AuthController.php</code></td><td>Controlador</td><td>Conecta <b>Usuario.php</b> con <b>login.php</b> y <b>dashboard.php</b>.</td></tr>
+<tr><td><code>views/login.php</code></td><td>Vista</td><td>Envía sus datos por POST hacia <b>index.php?action=login</b>.</td></tr>
+<tr><td><code>views/dashboard.php</code></td><td>Vista</td><td>Recibe datos de sesión y cierra sesión vía <b>index.php?action=logout</b>.</td></tr>
+</table>
+<div class="note"><b>Regla de oro del MVC:</b> La Vista NUNCA habla con la base de datos. Siempre pasa por el Controlador y el Modelo.</div>
+</section>
+
+<!-- 3. BASE DE DATOS -->
+<section id="bd">
+<h2>3. Base de datos (database/sistema_aprendices.sql)</h2>
+<ol>
+<li>Inicia <b>Apache</b> y <b>MySQL</b> desde el panel de XAMPP.</li>
+<li>Abre <b>http://localhost/phpmyadmin</b>, ve a la pestaña <b>SQL</b> y ejecuta:</li>
+</ol>
+<pre>CREATE DATABASE IF NOT EXISTS sistema_aprendices CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci;
+USE sistema_aprendices;
+
+CREATE TABLE usuarios (
+  id INT AUTO_INCREMENT PRIMARY KEY,
+  nombre VARCHAR(100) NOT NULL,
+  correo VARCHAR(120) NOT NULL UNIQUE,
+  password_hash VARCHAR(255) NOT NULL
+);
+
+-- Insertar aprendiz de prueba (La contraseña encriptada corresponde a: Aprendiz123*)
+INSERT INTO usuarios (nombre, correo, password_hash) VALUES (
+  'Carlos Aprendiz SENA',
+  'aprendiz@sena.edu.co',
+  '$2y$10$92IXUNpkjO0rOQ5byMi.Ye4oKoEa3Ro9llC/.og/at2.uheWG/igi'
+);</pre>
+<div class="warn"><b>Nota sobre el hash en PHP:</b> En un registro real, ese código largo <code>$2y$10$...</code> se genera en PHP usando la función <code>password_hash('Aprendiz123*', PASSWORD_DEFAULT)</code>. Nunca guardes contraseñas en texto plano.</div>
+</section>
+
+<!-- 4. CONFIG DATABASE.PHP -->
+<section id="conexion">
+<h2>4. Archivo config/Database.php</h2>
+<span class="badge">CAPA DE CONFIGURACIÓN</span>
+<p>Crea la conexión con MySQL mediante PDO y la devuelve lista para que cualquier Modelo la utilice.</p>
+<pre>&lt;?php
+// Archivo: config/Database.php
+
+class Database {
+    private $host = 'localhost';
+    private $dbname = 'sistema_aprendices';
+    private $user = 'root';
+    private $password = '';
+
+    public function conectar() {
+        try {
+            // 1. Crea la instancia de conexión PDO
+            $pdo = new PDO(
+                "mysql:host={$this->host};dbname={$this->dbname};charset=utf8mb4",
+                $this->user,
+                $this->password
+            );
+            // 2. Activa las excepciones si ocurre un error SQL
+            $pdo->setAttribute(PDO::ATTR_ERRMODE, PDO::ERRMODE_EXCEPTION);
+            
+            // 3. Devuelve la conexión activa al archivo que la llamó (Usuario.php)
+            return $pdo;
+        } catch (PDOException $e) {
+            die('Error de conexión: ' . $e->getMessage());
+        }
+    }
+}</pre>
+<div class="note"><b>¿Cómo se conecta con otros archivos?</b> Este archivo no se ejecuta solo. Es importado dentro de <code>models/Usuario.php</code> mediante <code>require_once</code> para obtener el objeto <code>$pdo</code>.</div>
+</section>
+
+<!-- 5. MODELO USUARIO.PHP -->
+<section id="modelo">
+<h2>5. Archivo models/Usuario.php</h2>
+<span class="badge">CAPA MODELO (DATOS Y SQL)</span>
+<p>Es el único archivo autorizado para hacer consultas SQL sobre la tabla <code>usuarios</code>.</p>
+<pre>&lt;?php
+// Archivo: models/Usuario.php
+
+// CONEXIÓN 1: Importa la clase Database para poder conectarse a MySQL
+require_once __DIR__ . '/../config/Database.php';
+
+class Usuario {
+    private $conexion;
+
+    // El constructor se ejecuta automáticamente al hacer: new Usuario()
+    public function __construct() {
+        // CONEXIÓN 2: Instancia Database y guarda la conexión PDO en $this->conexion
+        $database = new Database();
+        $this->conexion = $database->conectar();
+    }
+
+    // Método llamado por AuthController.php para buscar al aprendiz por correo
+    public function buscarPorCorreo($correo) {
+        // Consulta preparada (evita Inyección SQL)
+        $sql = "SELECT id, nombre, correo, password_hash FROM usuarios WHERE correo = :correo LIMIT 1";
+        $stmt = $this->conexion->prepare($sql);
+        $stmt->bindParam(':correo', $correo, PDO::PARAM_STR);
+        $stmt->execute();
+
+        // Devuelve un arreglo asociativo con los datos del usuario (o false si no existe)
+        return $stmt->fetch(PDO::FETCH_ASSOC);
+    }
+}</pre>
+<div class="note"><b>¿Qué hace <code>__DIR__ . '/../config/Database.php'</code>?</b><br>
+<code>__DIR__</code> obtiene la ruta de la carpeta actual (<code>models/</code>). Luego <code>/../</code> sube un nivel a la raíz (<code>mi_proyecto/</code>) y entra a <code>config/Database.php</code>. Esto evita errores de rutas rotas.</div>
+</section>
+
+<!-- 6. CONTROLADOR AUTHCONTROLLER.PHP -->
+<section id="controlador">
+<h2>6. Archivo controllers/AuthController.php</h2>
+<span class="badge">CAPA CONTROLADOR (LÓGICA Y COORDINACIÓN)</span>
+<p>Recibe las peticiones del usuario, consulta al Modelo y decide qué Vista mostrar.</p>
+<pre>&lt;?php
+// Archivo: controllers/AuthController.php
+
+// CONEXIÓN 1: Importa el Modelo Usuario para poder consultar la base de datos
+require_once __DIR__ . '/../models/Usuario.php';
+
+class AuthController {
+    private $usuarioModel;
+
+    public function __construct() {
+        // CONEXIÓN 2: Instancia el Modelo (esto a su vez conecta con Database.php)
+        $this->usuarioModel = new Usuario();
+    }
+
+    // Muestra la vista del formulario de login
+    public function mostrarLogin($error = '') {
+        // CONEXIÓN 3: Carga la Vista login.php (la variable $error estará disponible allá)
+        require __DIR__ . '/../views/login.php';
+    }
+
+    // Procesa los datos enviados desde el formulario de login.php
+    public function login() {
+        if ($_SERVER['REQUEST_METHOD'] === 'POST') {
+            $correo = trim($_POST['correo'] ?? '');
+            $password = $_POST['password'] ?? '';
+
+            // CONEXIÓN 4: Pide al Modelo que busque el correo en MySQL
+            $usuario = $this->usuarioModel->buscarPorCorreo($correo);
+
+            // Verifica si el usuario existe y si la contraseña coincide con el hash
+            if ($usuario && password_verify($password, $usuario['password_hash'])) {
+                // Guarda los datos del aprendiz en la sesión del servidor
+                $_SESSION['usuario_id'] = $usuario['id'];
+                $_SESSION['usuario_nombre'] = $usuario['nombre'];
+                $_SESSION['usuario_correo'] = $usuario['correo'];
+
+                // CONEXIÓN 5: Redirige al dashboard a través de index.php
+                header('Location: index.php?action=dashboard');
+                exit;
+            } else {
+                // Si falla, vuelve a mostrar login.php enviando un mensaje de error
+                $this->mostrarLogin('Correo o contraseña incorrectos.');
+            }
+        } else {
+            $this->mostrarLogin();
+        }
+    }
+
+    // Muestra el panel privado solo si hay sesión activa
+    public function dashboard() {
+        if (!isset($_SESSION['usuario_id'])) {
+            header('Location: index.php?action=login');
+            exit;
+        }
+        // CONEXIÓN 6: Carga la Vista dashboard.php
+        require __DIR__ . '/../views/dashboard.php';
+    }
+
+    // Cierra la sesión del usuario
+    public function logout() {
+        session_destroy();
+        header('Location: index.php?action=login');
+        exit;
+    }
+}</pre>
+</section>
+
+<!-- 7. VISTAS LOGIN Y DASHBOARD -->
+<section id="vistas">
+<h2>7. Archivos de Vista: login.php y dashboard.php</h2>
+<span class="badge">CAPA VISTA (INTERFAZ HTML PARA EL APRENDIZ)</span>
+<p>Las vistas solo contienen HTML y pequeñas etiquetas PHP para imprimir variables o mensajes.</p>
+
+<h3>A. Archivo <code>views/login.php</code></h3>
+<pre>&lt;!DOCTYPE html&gt;
+&lt;html lang="es"&gt;
+&lt;head&gt;
+    &lt;meta charset="UTF-8"&gt;
+    &lt;title&gt;Iniciar Sesión - SENA&lt;/title&gt;
+    &lt;style&gt;
+        body { font-family: Arial; background: #f2f6f3; display: flex; justify-content: center; padding-top: 60px; }
+        .caja { background: #fff; padding: 25px; border-radius: 10px; width: 350px; border: 1px solid #ccc; }
+        input { width: 100%; padding: 10px; margin: 8px 0 15px; box-sizing: border-box; }
+        button { width: 100%; padding: 10px; background: #167647; color: #fff; border: 0; border-radius: 5px; cursor: pointer; }
+        .error { background: #ffe6e6; color: #a00; padding: 10px; border-radius: 5px; margin-bottom: 10px; }
+    &lt;/style&gt;
+&lt;/head&gt;
+&lt;body&gt;
+    &lt;div class="caja"&gt;
+        &lt;h2&gt;Ingreso Aprendices&lt;/h2&gt;
+
+        &lt;!-- CONEXIÓN 1: Muestra la variable $error enviada desde AuthController.php --&gt;
+        &lt;?php if (!empty($error)): ?&gt;
+            &lt;div class="error"&gt;&lt;?= htmlspecialchars($error) ?&gt;&lt;/div&gt;
+        &lt;?php endif; ?&gt;
+
+        &lt;!-- CONEXIÓN 2: El atributo action envía los datos a index.php?action=login --&gt;
+        &lt;form method="POST" action="index.php?action=login"&gt;
+            &lt;label&gt;Correo institucional:&lt;/label&gt;
+            &lt;input type="email" name="correo" required placeholder="aprendiz@sena.edu.co"&gt;
+
+            &lt;label&gt;Contraseña:&lt;/label&gt;
+            &lt;input type="password" name="password" required placeholder="********"&gt;
+
+            &lt;button type="submit"&gt;Ingresar al sistema&lt;/button&gt;
+        &lt;/form&gt;
+    &lt;/div&gt;
+&lt;/body&gt;
+&lt;/html&gt;</pre>
+
+<h3>B. Archivo <code>views/dashboard.php</code></h3>
+<pre>&lt;!DOCTYPE html&gt;
+&lt;html lang="es"&gt;
+&lt;head&gt;
+    &lt;meta charset="UTF-8"&gt;
+    &lt;title&gt;Panel del Aprendiz - SENA&lt;/title&gt;
+    &lt;style&gt;
+        body { font-family: Arial; background: #f2f6f3; padding: 40px; }
+        .panel { max-width: 600px; margin: auto; background: #fff; padding: 25px; border-radius: 10px; border: 1px solid #ccc; }
+        .btn-salir { display: inline-block; margin-top: 15px; padding: 10px 15px; background: #9a2c1e; color: #fff; text-decoration: none; border-radius: 5px; }
+    &lt;/style&gt;
+&lt;/head&gt;
+&lt;body&gt;
+    &lt;div class="panel"&gt;
+        &lt;!-- CONEXIÓN 1: Lee los datos guardados en $_SESSION por AuthController.php --&gt;
+        &lt;h1&gt;Bienvenido, &lt;?= htmlspecialchars($_SESSION['usuario_nombre']) ?&gt;&lt;/h1&gt;
+        &lt;p&gt;Has ingresado correctamente al sistema MVC con PHP y MySQL.&lt;/p&gt;
+        &lt;p&gt;&lt;b&gt;Correo registrado:&lt;/b&gt; &lt;?= htmlspecialchars($_SESSION['usuario_correo']) ?&gt;&lt;/p&gt;
+
+        &lt;!-- CONEXIÓN 2: Enlace que llama a index.php para ejecutar logout() --&gt;
+        &lt;a class="btn-salir" href="index.php?action=logout"&gt;Cerrar sesión&lt;/a&gt;
+    &lt;/div&gt;
+&lt;/body&gt;
+&lt;/html&gt;</pre>
+</section>
+
+<!-- 8. INDEX.PHP -->
+<section id="indexfile">
+<h2>8. Archivo index.php (Enrutador Frontal)</h2>
+<span class="badge">PUNTO DE ENTRADA ÚNICO</span>
+<p>Es el primer archivo que abre Apache al entrar a <code>http://localhost/mi_proyecto/</code>. Su trabajo es leer qué quiere hacer el usuario y llamar al método correcto del Controlador.</p>
+<pre>&lt;?php
+// Archivo: index.php
+
+// 1. Inicia la memoria de sesión en el servidor para recordar al usuario logueado
+session_start();
+
+// CONEXIÓN 1: Importa el Controlador principal
+require_once __DIR__ . '/controllers/AuthController.php';
+
+// CONEXIÓN 2: Crea el objeto controlador (que a su vez crea Usuario y Database)
+$auth = new AuthController();
+
+// 3. Lee el parámetro ?action= de la URL (si no viene nada, por defecto es 'login')
+$action = $_GET['action'] ?? 'login';
+
+// 4. Enrutador: decide qué método de AuthController ejecutar
+switch ($action) {
+    case 'login':
+        $auth->login();
+        break;
+    case 'dashboard':
+        $auth->dashboard();
+        break;
+    case 'logout':
+        $auth->logout();
+        break;
+    case 'test':
+        // Ruta rápida para probar solo la conexión a MySQL
+        require_once __DIR__ . '/config/Database.php';
+        $db = new Database();
+        $db->conectar();
+        echo "&lt;h2 style='color:green'&gt;¡Conexión PDO exitosa con MySQL!&lt;/h2&gt;";
+        break;
+    default:
+        $auth->mostrarLogin();
+        break;
+}</pre>
+<div class="note"><b>Efecto dominó al abrir <code>index.php</code>:</b><br>
+<code>index.php</code> instancia <code>AuthController</code> ➔ <code>AuthController</code> instancia <code>Usuario</code> ➔ <code>Usuario</code> instancia <code>Database</code> ➔ <code>Database</code> abre <code>PDO</code> con MySQL. ¡Todo queda conectado en cadena!</div>
+</section>
+
+<!-- 9. RECORRIDO LÍNEA A LÍNEA -->
+<section id="paso">
+<h2>9. ¿Cómo se conectan los archivos? (Línea a línea)</h2>
+<p>Presiona <b>“Siguiente”</b> para seguir el hilo exacto de ejecución desde que el aprendiz envía el formulario hasta que entra al Dashboard.</p>
+<div class="card">
+<div id="stepcount" class="small">Paso 1 de 8</div>
+<div id="stepfile" class="badge">Archivo: views/login.php</div>
+<pre id="stepcode">&lt;form method="POST" action="index.php?action=login"&gt;</pre>
+<h3 id="steptitle">1. La Vista dispara la petición</h3>
+<p id="stepdesc">Cuando el aprendiz pulsa "Ingresar", el formulario envía los campos 'correo' y 'password' por método POST hacia index.php, indicando en la URL que la acción es 'login'.</p>
+<button id="back">Anterior</button> <button id="forward" class="primary">Siguiente</button>
+</div>
+</section>
+
+<!-- 10. PROBAR CONEXIÓN -->
+<section id="prueba">
+<h2>10. Simulador de prueba de conexión</h2>
+<p>En el proyecto real, PHP abre PDO y consulta la base de datos. En esta pantalla puedes practicar qué resultado esperar:</p>
+<label>Servidor</label><input id="host" value="localhost">
+<label>Base de datos</label><input id="dbname" value="sistema_aprendices">
+<label>Usuario</label><input id="dbuser" value="root">
+<label>Contraseña</label><input id="dbpass" type="password" value="">
+<button class="primary" onclick="testConnection()">Simular prueba de conexión</button>
+<div id="testresult" class="result">Esperando prueba...</div>
+<div class="note"><b>Prueba real en XAMPP:</b> abre en el navegador <code>http://localhost/mi_proyecto/index.php?action=test</code>. Esa ruta ejecuta el <code>case 'test'</code> de <code>index.php</code> y valida PDO en vivo.</div>
+</section>
+
+<!-- 11. SIMULAR LOGIN -->
+<section id="login">
+<h2>11. Simulación de inicio de sesión</h2>
+<p>Practica el flujo de validación. Estas credenciales corresponden al registro SQL de la pestaña 3.</p>
+<div class="card">
+<label>Correo</label><input id="email" type="email" value="aprendiz@sena.edu.co">
+<label>Contraseña</label><input id="pass" type="password" placeholder="Escribe la contraseña">
+<button class="primary" onclick="simulateLogin()">Ingresar</button>
+<div id="loginresult" class="result">Escribe la contraseña para iniciar la simulación.</div>
+<p class="small">Usuario de práctica: <code>aprendiz@sena.edu.co</code> · Contraseña: <code>Aprendiz123*</code></p>
+</div>
+<div class="note">En el proyecto PHP real, <code>Usuario.php</code> trae el registro con <code>SELECT</code> y <code>AuthController.php</code> valida el hash mediante <code>password_verify()</code>.</div>
+</section>
+
+<!-- 12. FLUJO MVC -->
+<section id="flujo">
+<h2>12. Recorrido completo de una solicitud MVC</h2>
+<div class="tree">1. APRENDIZ escribe correo y contraseña
+          ↓
+2. VISTA: views/login.php
+   Envía POST a index.php?action=login
+          ↓
+3. ENRUTADOR: index.php
+   Lee $_GET['action'] y llama a $auth->login()
+          ↓
+4. CONTROLADOR: controllers/AuthController.php
+   Recibe $_POST y llama a $this->usuarioModel->buscarPorCorreo()
+          ↓
+5. MODELO: models/Usuario.php
+   Pide conexión a Database.php y ejecuta SELECT en MySQL
+          ↓
+6. CONFIG: config/Database.php
+   Entrega la conexión PDO activa
+          ↓
+7. CONTROLADOR: controllers/AuthController.php
+   Valida password_verify(), guarda $_SESSION y redirige
+          ↓
+8. VISTA: views/dashboard.php
+   Imprime $_SESSION['usuario_nombre'] en pantalla</div>
+<p>La Vista no debe conectarse directamente a MySQL. El Modelo concentra las consultas y el Controlador coordina el proceso.</p>
+</section>
+
+<!-- 13. EJERCICIO -->
+<section id="reto">
+<h2>13. Ejercicio para los aprendices</h2>
+<h3>Situación</h3>
+<p>El centro de formación necesita poner en marcha este sistema en el servidor local XAMPP usando Visual Studio Code.</p>
+<h3>Actividades</h3>
+<ol>
+<li>Crear la carpeta <code>C:\xampp\htdocs\mi_proyecto</code> con las subcarpetas <code>config</code>, <code>models</code>, <code>controllers</code>, <code>views</code> y <code>database</code>.</li>
+<li>Crear la base de datos <code>sistema_aprendices</code> y ejecutar el script SQL (incluyendo el <code>INSERT</code> del aprendiz de prueba).</li>
+<li>Copiar cada archivo PHP de este simulador en su carpeta correspondiente.</li>
+<li>Probar primero <code>http://localhost/mi_proyecto/index.php?action=test</code> para verificar PDO.</li>
+<li>Ingresar a <code>http://localhost/mi_proyecto/</code> e iniciar sesión con <code>aprendiz@sena.edu.co</code> y <code>Aprendiz123*</code>.</li>
+</ol>
+<h3>Preguntas de comprobación</h3>
+<p><b>1.</b> ¿Qué instrucción PHP conecta un archivo con otro para usar sus clases? <br>Respuesta: <code>require_once</code> (o <code>require</code>).</p>
+<p><b>2.</b> ¿Por qué <code>Usuario.php</code> usa <code>__DIR__ . '/../config/Database.php'</code>? <br>Respuesta: Porque debe salir de la carpeta <code>models/</code> (usando <code>..</code>) para entrar a <code>config/</code>.</p>
+<p><b>3.</b> ¿Qué archivo recibe primero el envío del formulario HTML? <br>Respuesta: <code>index.php</code>, que luego lo delega a <code>AuthController.php</code>.</p>
+<p><b>4.</b> ¿Dónde se valida la contraseña con <code>password_verify()</code>? <br>Respuesta: En el Controlador (<code>AuthController.php</code>).</p>
+<div class="note"><b>Aplicación al proyecto formativo:</b> Una vez funcione el login, creen un nuevo Modelo (ej. <code>Aprendiz.php</code> o <code>Producto.php</code>), su Controlador y sus Vistas siguiendo exactamente este mismo encadenamiento de archivos.</div>
+</section>
+
+</div></div>
+<p class="small" style="text-align:center">Material didáctico · Ingeniero William Ramón Flórez - Instructor de Software · SENA</p>
+</main>
+<script>
+document.querySelectorAll('nav button').forEach(btn=>btn.addEventListener('click',()=>{
+ document.querySelectorAll('nav button').forEach(b=>b.classList.toggle('active',b===btn));
+ document.querySelectorAll('section').forEach(s=>s.classList.toggle('active',s.id===btn.dataset.tab));
+}));
+
+const steps=[
+ [
+   "Archivo: views/login.php",
+   "<form method=\"POST\" action=\"index.php?action=login\">",
+   "1. La Vista dispara la petición",
+   "Cuando el aprendiz pulsa 'Ingresar', el formulario envía los campos 'correo' y 'password' por método POST hacia index.php, indicando en la URL que la acción es 'login'."
+ ],
+ [
+   "Archivo: index.php",
+   "require_once __DIR__ . '/controllers/AuthController.php';\n$auth = new AuthController();",
+   "2. El Enrutador carga el Controlador",
+   "index.php importa el archivo AuthController.php y crea una instancia ($auth). Al ejecutarse el constructor de AuthController, este a su vez carga el Modelo Usuario.php."
+ ],
+ [
+   "Archivo: index.php",
+   "$action = $_GET['action'] ?? 'login';\ncase 'login': $auth->login(); break;",
+   "3. El Enrutador delega la acción",
+   "index.php lee '?action=login' desde la URL mediante $_GET['action'] y llama al método login() dentro de AuthController.php."
+ ],
+ [
+   "Archivo: controllers/AuthController.php",
+   "$usuario = $this->usuarioModel->buscarPorCorreo($correo);",
+   "4. El Controlador consulta al Modelo",
+   "AuthController recibe $_POST['correo'] y le pide al objeto $usuarioModel (instancia de models/Usuario.php) que busque ese correo en la base de datos."
+ ],
+ [
+   "Archivo: models/Usuario.php",
+   "require_once __DIR__ . '/../config/Database.php';\n$database = new Database();\n$this->conexion = $database->conectar();",
+   "5. El Modelo abre la conexión con Database.php",
+   "Para poder ejecutar SQL, Usuario.php importa config/Database.php, crea un objeto Database y llama a conectar(), recibiendo el objeto PDO activo."
+ ],
+ [
+   "Archivo: models/Usuario.php",
+   "$stmt = $this->conexion->prepare($sql);\n$stmt->execute();\nreturn $stmt->fetch(PDO::FETCH_ASSOC);",
+   "6. El Modelo ejecuta SQL y devuelve los datos",
+   "Usuario.php ejecuta la consulta SELECT en MySQL y retorna un arreglo con los datos del aprendiz (id, nombre, correo, password_hash) de vuelta hacia AuthController.php."
+ ],
+ [
+   "Archivo: controllers/AuthController.php",
+   "if ($usuario && password_verify($password, $usuario['password_hash'])) {\n    $_SESSION['usuario_nombre'] = $usuario['nombre'];\n    header('Location: index.php?action=dashboard');\n}",
+   "7. El Controlador valida y redirige",
+   "AuthController compara la clave escrita con el hash de MySQL. Si es correcta, guarda el nombre en $_SESSION y ordena al navegador ir a 'index.php?action=dashboard'."
+ ],
+ [
+   "Archivo: views/dashboard.php",
+   "<h1>Bienvenido, <?= htmlspecialchars($_SESSION['usuario_nombre']) ?></h1>",
+   "8. La Vista final muestra la información",
+   "index.php recibe 'action=dashboard', llama a $auth->dashboard() y este carga views/dashboard.php, donde se imprime el nombre guardado en $_SESSION."
+ ]
+];
+
+let current=0;
+function showStep(){
+ document.getElementById('stepcount').textContent=`Paso ${current+1} de ${steps.length}`;
+ document.getElementById('stepfile').textContent=steps[current][0];
+ document.getElementById('stepcode').textContent=steps[current][1];
+ document.getElementById('steptitle').textContent=steps[current][2];
+ document.getElementById('stepdesc').textContent=steps[current][3];
+ document.getElementById('back').disabled=current===0;
+ document.getElementById('forward').textContent=current===steps.length-1?'Reiniciar recorrido':'Siguiente';
+}
+document.getElementById('back').onclick=()=>{current=Math.max(0,current-1);showStep()};
+document.getElementById('forward').onclick=()=>{current=current===steps.length-1?0:current+1;showStep()};
+showStep();
+
+function testConnection(){
+ let h=document.getElementById('host').value.trim(),
+     d=document.getElementById('dbname').value.trim(),
+     u=document.getElementById('dbuser').value.trim();
+ let out=document.getElementById('testresult');
+ if(h==='localhost'&&d==='sistema_aprendices'&&u==='root'){
+  out.className='result good';
+  out.textContent='SIMULACIÓN: conexión exitosa. En XAMPP, confirma el resultado con http://localhost/mi_proyecto/index.php?action=test';
+ }else{
+  out.className='result bad';
+  out.textContent='SIMULACIÓN: revisa host, nombre de base de datos y usuario. Compara estos datos con Database.php.';
+ }
+}
+
+function simulateLogin(){
+ let e=document.getElementById('email').value,
+     p=document.getElementById('pass').value,
+     o=document.getElementById('loginresult');
+ if(e==='aprendiz@sena.edu.co'&&p==='Aprendiz123*'){
+  o.className='result good';
+  outText = 'SIMULACIÓN: credenciales correctas. AuthController guardó $_SESSION y cargó views/dashboard.php.';
+  o.textContent=outText;
+ }else{
+  o.className='result bad';
+  o.textContent='SIMULACIÓN: correo o contraseña incorrectos. AuthController recargó views/login.php con la variable $error.';
+ }
+}
+</script>
+</body>
+</html>
