@@ -1,0 +1,94 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Simulador Unidad 1: Fundamentos de Laravel (MVC) - SENA</title>
+<style>
+*{box-sizing:border-box}
+body{margin:0;font:16px Arial,sans-serif;background:#f2f6f3;color:#203329}
+header{background:#155b38;color:#fff;padding:24px 18px}
+header h1{margin:8px 0;font-size:26px}
+main{max-width:1120px;margin:18px auto;padding:0 12px}
+.layout{display:grid;grid-template-columns:250px 1fr;gap:14px}
+nav,.content,.card{background:#fff;border:1px solid #d7e3da;border-radius:12px;padding:15px}
+nav button{display:block;width:100%;text-align:left;margin:5px 0;padding:11px 12px;border:0;border-radius:7px;background:#edf4ef;color:#17452d;font-weight:bold;font-size:14px;transition:0.2s}
+nav button:hover{background:#dcebe1}
+nav button.active,.primary{background:#167647;color:#fff}
+section{display:none}
+section.active{display:block}
+h2{color:#155b38;margin-top:0;border-bottom:2px solid #eaf5ed;padding-bottom:8px}
+h3{color:#17452d;margin-bottom:6px}
+pre{background:#14251c;color:#e2f5e8;padding:14px;border-radius:8px;overflow:auto;white-space:pre-wrap;font-size:13.5px;line-height:1.45}
+.terminal{background:#0d1117;color:#58a6ff;padding:14px;border-radius:8px;font-family:monospace;font-size:13.5px;line-height:1.5;border:1px solid #30363d}
+.terminal .cmd{color:#7ee787;font-weight:bold}
+.terminal .out{color:#c9d1d9}
+.note{background:#eaf5ed;border-left:4px solid #21834c;padding:12px;border-radius:6px;margin:12px 0}
+.warn{background:#fff8e6;border-left:4px solid #d9822b;padding:12px;border-radius:6px;margin:12px 0}
+button{cursor:pointer;border:0;border-radius:7px;padding:10px 14px;font-weight:bold}
+input,select{width:100%;padding:10px;border:1px solid #b9cabe;border-radius:7px;margin:6px 0 12px;font-family:monospace}
+table{width:100%;border-collapse:collapse;margin:10px 0}
+td,th{text-align:left;border-bottom:1px solid #dce6df;padding:9px;font-size:14px}
+.tree{font-family:monospace;background:#f0f5f1;padding:13px;border-radius:8px;white-space:pre-wrap;font-size:13.5px;line-height:1.5}
+.result{padding:12px;border-radius:7px;background:#f0f3f1;margin:10px 0;font-size:14.5px}
+.good{background:#e4f6e9;color:#155b38;border:1px solid #a3d9b5}
+.bad{background:#fff0ed;color:#9a2c1e;border:1px solid #f5b7ae}
+.small{font-size:13px;color:#627269}
+.badge{display:inline-block;background:#167647;color:#fff;padding:3px 9px;border-radius:4px;font-size:12px;margin-bottom:8px;font-weight:bold}
+code{background:#eaf2ec;padding:2px 5px;border-radius:4px;color:#155b38;font-weight:bold}
+.folder-btn{background:#edf4ef;color:#155b38;border:1px solid #b9cabe;margin:3px;padding:7px 11px;font-size:13px;font-family:monospace}
+.folder-btn.selected{background:#155b38;color:#fff}
+@media(max-width:780px){.layout{grid-template-columns:1fr}nav{display:grid;grid-template-columns:1fr 1fr;gap:5px}nav button{font-size:12.5px}}
+</style>
+</head>
+<body>
+<header>
+<div>FORMACIÓN SENA · CENTRO DE MATERIALES Y ENSAYOS · ADSO</div>
+<h1>Simulador Interactivo: Unidad 1 - Fundamentos de Laravel</h1>
+<div>Ingeniero William Ramón Flórez · Instructor de Software · PHP · Composer · Laravel · MVC · VS Code</div>
+</header>
+
+<main><div class="layout">
+<nav>
+<button class="active" data-tab="inicio">1. Introducción Unidad 1</button>
+<button data-tab="mvc">2. Arquitectura MVC en Laravel</button>
+<button data-tab="composer">3. Instalación Composer y Laravel</button>
+<button data-tab="directorios">4. Estructura de Directorios</button>
+<button data-tab="entorno">5. Entorno (.env y config/)</button>
+<button data-tab="paso">6. Recorrido Paso a Paso</button>
+<button data-tab="sim_terminal">7. Simulador Terminal Artisan</button>
+<button data-tab="sim_env">8. Simulador Conexión .env</button>
+<button data-tab="reto">9. Taller Práctico SENA</button>
+</nav>
+
+<div class="content">
+
+<!-- 1. INTRODUCCIÓN -->
+<section id="inicio" class="active">
+<h2>Unidad 1: Fundamentos de Laravel</h2>
+<p>Bienvenido a esta guía práctica diseñada para dar el salto desde <b>PHP puro con MVC</b> hacia el framework empresarial <b>Laravel</b>.</p>
+<div class="note"><b>Objetivo de aprendizaje:</b> Comprender cómo Laravel organiza el patrón Modelo–Vista–Controlador, instalar un proyecto desde cero mediante Composer y configurar su conexión a base de datos.</div>
+
+<h3>Temas de esta unidad:</h3>
+<table>
+<tr><th>Tema</th><th>¿Qué aprenderás a hacer?</th></tr>
+<tr><td><b>1. Arquitectura MVC en Laravel</b></td><td>Comparar el MVC manual que ya conoces con las herramientas nativas de Laravel (Eloquent, Blade y Controllers).</td></tr>
+<tr><td><b>2. Instalación con Composer y Laravel Installer</b></td><td>Usar la terminal de VS Code y XAMPP para descargar dependencias y levantar el servidor local con Artisan.</td></tr>
+<tr><td><b>3. Estructura de directorios del framework</b></td><td>Ubicar exactamente dónde van los Modelos, Vistas, Controladores, Rutas y archivos públicos.</td></tr>
+<tr><td><b>4. Configuración de entorno (.env, config/)</b></td><td>Conectar Laravel con MySQL en XAMPP de forma segura sin exponer credenciales en el código fuente.</td></tr>
+</table>
+<p class="small">Material didáctico interactivo creado para los aprendices del programa Análisis y Desarrollo de Software (ADSO) - SENA.</p>
+</section>
+
+<!-- 2. ARQUITECTURA MVC EN LARAVEL -->
+<section id="mvc">
+<h2>1. Arquitectura MVC en Laravel</h2>
+<span class="badge">CONCEPTO CLAVE</span>
+<p>Si ya trabajaste MVC en PHP puro (con <code>Database.php</code>, <code>Usuario.php</code>, <code>AuthController.php</code> y vistas HTML), en Laravel el concepto es exactamente el mismo, pero el framework te entrega motores profesionales listos para usar:</p>
+
+<table>
+<tr><th>Capa MVC</th><th>En PHP Puro (Lo que ya viste)</th><th>En Laravel (Framework)</th><th>Ubicación en Laravel</th></tr>
+<tr><td><b>Enrutador</b></td><td><code>index.php?action=login</code></td><td><b>Rutas Web</b> (<code>Route::get</code> / <code>post</code>)</td><td><code>routes/web.php</code></td></tr>
+<tr><td><b>Controlador</b></td><td><code>controllers/AuthController.php</code></td><td><b>Controllers</b> (Clases heredadas)</td><td><code>app/Http/Controllers/</code></td></tr>
+<tr><td><b>Modelo</b></td><td><code>models/Usuario.php</code> con PDO</td><td><b>Eloquent ORM</b> (Sin escribir SQL manual)</td><td><code>app/Models/</code></td></tr>
+<tr><td><b>Vista</b></td><td><code>views/login.php</code> con <code>&lt;?php echo ?&gt;</code></td><td>
