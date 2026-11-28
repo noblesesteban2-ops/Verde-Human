@@ -8,10 +8,20 @@ use Illuminate\Database\Eloquent\Relations\BelongsTo;
 class Plan extends Model
 {
     protected $table = 'plan';
-
     protected $primaryKey = 'codigo_plan';
-
     public $timestamps = false;
+
+    protected $fillable = [
+        'descripcion',
+        'precio',
+        'cupos',
+        'estado',
+        'disponibilidad',
+        'observacion',
+        'recomendacion',
+        'id_documento',
+        'id_tipo_plan',
+    ];
 
     protected function casts(): array
     {
